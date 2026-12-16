@@ -13,8 +13,7 @@ The [v1.4 workflow](holomotion_v14_teleop.md) remains available for older sessio
    `data/robots/g1/curobo/g1_29dof_with_dex3.yml`, the HSSD room and vMaterials.
    The G1 Revo 2 model and its wrist kinematics use the bundled
    `data/robots/g1_rot0_teleop_revo2/g1_rot0_teleop_revo2_v3.xml`.
-2. Supply the internal V2 checkpoint and matching URDF separately. Put both files in
-   `data/holomotion/v2_models/model_10000/` or set `HOLOMOTION_V2_MODEL_DIR` to their directory.
+2. [Get the V2 controller from NAS28](#v2-controller-on-nas28).
    The controller verifies the ONNX SHA-256 before inference. The tested simulation environment
    used MuJoCo 3.3.6, ONNX Runtime 1.23.2 on CPU, PyArrow 23.0.1 and pyzmq 27.1.0.
 3. The publisher runs in a separate Python environment. The default is
@@ -23,6 +22,23 @@ The [v1.4 workflow](holomotion_v14_teleop.md) remains available for older sessio
    XRoboToolkit SDK and PC service, torch, SMPL-X, SMPLSim, GMR, mink and pyzmq.
    Set `HOLOMOTION_SMPL_DIR` to the directory containing `SMPL_NEUTRAL.pkl`.
    Connect the PICO headset and turn on body tracking.
+
+### V2 controller on NAS28
+
+The shared `model_10000` bundle is at `/mnt/nas28/alan.jiang/holomotion_models/v2/model_10000/`.
+With NAS28 mounted, run these commands from the SIMPLE checkout root to copy the
+bundle to the controller's default directory and verify it against the included checksums.
+
+```bash
+src=/mnt/nas28/alan.jiang/holomotion_models/v2/model_10000
+dst=data/holomotion/v2_models/model_10000
+mkdir -p "$dst" &&
+  rsync -a "$src/" "$dst/" &&
+  (cd "$dst" && sha256sum -c SHA256SUMS)
+```
+
+To use an existing copy, set `HOLOMOTION_V2_MODEL_DIR` to the absolute path of
+the directory containing both files below. Use the bundled URDF for tracking.
 
 | File | Expected SHA-256 |
 | --- | --- |

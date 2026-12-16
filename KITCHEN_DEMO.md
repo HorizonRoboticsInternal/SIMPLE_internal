@@ -4,7 +4,8 @@
 
 Start with the [V2 setup, recording and replay guide](docs/hmv2_teleop.md).
 Use `scripts/teleop_hmv2.sh` with `--scene kitchen --robot revo2 --slice A1-A5`.
-The V2 controller uses the external `model_10000` checkpoint and matching URDF.
+Get the [V2 checkpoint and matching URDF](docs/hmv2_teleop.md#v2-controller-on-nas28) from
+`/mnt/nas28/alan.jiang/holomotion_models/v2/model_10000/`.
 The simulator records 50 Hz reference windows, policy state and exact replay logs.
 Run `python -m simple.cli.replay_hmv2` for V2 recordings.
 
