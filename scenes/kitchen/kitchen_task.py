@@ -89,7 +89,10 @@ PLATE_BALL_ROLL = float(os.environ.get("KITCHEN_PLATE_BALL_ROLL", "0.0003"))  # 
 PLATE_BALL_SOLREF = 0.02                                                  # centre, settled on its floor (_place_plate_balls). 0 = none (default; the CLI's --plate-balls N).
 if PLATE_BALLS < 0 or PLATE_BALLS > 4:                                    # Rolling friction 0.0003 m (the threshold is roll / radius): measured in this scene with the plate
     raise ValueError(f"KITCHEN_PLATE_BALLS={PLATE_BALLS}: 0..4")        # held still, a 10 mm ball moves 2 mm in 2 s at 1 deg of tilt and reaches the wall at 2 deg.
-for _k, _v in (("KITCHEN_REV", str(REV)), ("KITCHEN_BALLS", "1" if BALLS_ON else "0"), ("KITCHEN_BIN_LID", BIN_LID),   # (0.001 only moved from 3 deg here, unlike a bare MuJoCo scene.)
+# Keep older scenes unchanged. The V2 recorder hides these two visual meshes by default.
+CUP_HOLDER = os.environ.get("KITCHEN_CUP_HOLDER", "1") != "0"
+CUP_HOLDER_GEOMS = ("cups_condiments_dark_world", "cups_condiments_white_world")
+for _k, _v in (("KITCHEN_REV", str(REV)), ("KITCHEN_BALLS", "1" if BALLS_ON else "0"), ("KITCHEN_BIN_LID", BIN_LID), ("KITCHEN_CUP_HOLDER", "1" if CUP_HOLDER else "0"),   # (0.001 only moved from 3 deg here, unlike a bare MuJoCo scene.)
                ("KITCHEN_DOOR_DEG", f"{DOOR_DEG:g}"), ("KITCHEN_PEDAL_RETURN", "1" if PEDAL_RETURN else "0"),
                ("KITCHEN_PLATE_BALLS", str(PLATE_BALLS)), ("KITCHEN_PLATE_BALL_MM", f"{PLATE_BALL_MM:g}"), ("KITCHEN_PLATE_BALL_ROLL", f"{PLATE_BALL_ROLL:g}")):
     os.environ.setdefault(_k, _v)
@@ -97,7 +100,7 @@ KITCHEN_XML = Path(os.environ.get("KITCHEN_XML", str(BS.KITCHEN_XML)))
 # procedural plates (2026-10-26, user: 50 different plates, a new one every rollout): data/kitchen_plates/plate_NN made by
 # scripts/kitchen_plates/make_plates.py; the scene setups pick PLATE_ID = seed % N_PLATES for every sampled setup (the
 # nominal setup keeps the authored paper plates); KITCHEN_PLATE_IDS="a,b" pins both plates; KITCHEN_PLATES="" turns it off
-PLATES_DIR = Path(os.environ.get("KITCHEN_PLATES", str(Path(__file__).resolve().parents[4] / "SIMPLE/data/kitchen_plates"))) if os.environ.get("KITCHEN_PLATES", "x") != "" else None
+PLATES_DIR = Path(os.environ.get("KITCHEN_PLATES", str(HERE.parents[1] / "data/kitchen_plates"))) if os.environ.get("KITCHEN_PLATES", "x") != "" else None
 if PLATES_DIR is not None and not (PLATES_DIR / "manifest.json").exists():
     # the folder is not there (a recording's KITCHEN_PLATES knob holds the path of the machine it was made on): the set of the
     # same name in this repo's data/ (scenes/kitchen -> the repo root), else the authoring workstation's, else the default set
@@ -278,6 +281,14 @@ def attach_kitchen(spec, task):
         for g in list(child.geoms):                                         # z-fights with it; SIMPLE's blue checker floor stays (user, 2026-10-26)
             if g.name in ("room_shell_concrete_world",):
                 child.delete(g)
+    if not CUP_HOLDER:                                                      # the cup dispenser on the peninsula worktop: display-only meshes, see CUP_HOLDER
+        gone = [g for g in list(child.geoms) if g.name in CUP_HOLDER_GEOMS]
+        if len(gone) != len(CUP_HOLDER_GEOMS):
+            raise RuntimeError(f"KITCHEN_CUP_HOLDER=0: {KITCHEN_XML} has {[g.name for g in gone]} of {list(CUP_HOLDER_GEOMS)}")
+        for g in gone:
+            if int(g.contype) or int(g.conaffinity):
+                raise RuntimeError(f"KITCHEN_CUP_HOLDER=0: {g.name} is a collision shape in {KITCHEN_XML}; removing it would change the physics")
+            child.delete(g)
     jug_dx = float(os.environ.get("KITCHEN_JUG_DX", "0.10"))             # the water jug stands against the bar-top step and looks as if it leaned over it from
     if jug_dx:                                                              # above (user, 2026-10-26): move it this far toward the aisle (kitchen +x)
         for g in child.geoms:
@@ -883,7 +894,8 @@ def register():
     print(f"[kitchen] robot start {ROBOT_TO_EDGE:.3f} m from the worktop edge (kitchen frame {np.round(START_K, 3).tolist()}, yaw 180 deg); "
           f"bottle at ({L['bottle_x']:.3f}, {L['bottle_y']:+.3f}), sink at ({L['sink_x']:.3f}, {L['sink_y']:+.3f}), worktop top {BS.WORKTOP_TOP:.3f} m; "
           f"task {TASK}, scene rev {REV}, pedal bin at ({L['bin_x']:.3f}, {L['bin_y']:+.3f}) lid {BIN_LID}, balls {'in both bowls' if BALLS_ON else 'off'}"
-          + (f", {PLATE_BALLS} loose {PLATE_BALL_MM:g} mm balls on every worktop plate (KITCHEN_PLATE_BALLS)" if PLATE_BALLS else ""), flush=True)
+          + (f", {PLATE_BALLS} loose {PLATE_BALL_MM:g} mm balls on every worktop plate (KITCHEN_PLATE_BALLS)" if PLATE_BALLS else "")
+          + ("" if CUP_HOLDER else ", no cup dispenser on the worktop (KITCHEN_CUP_HOLDER=0)"), flush=True)
     return task_cls
 
 

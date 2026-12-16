@@ -54,7 +54,7 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.package-data]
-simple = ["resources/*", "teleop/holomotion_v14/*.json", "teleop/holomotion_v14/start_banks/*.json"]
+simple = ["resources/*", "teleop/holomotion_v14/*.json", "teleop/holomotion_v14/start_banks/*.json", "teleop/hmv2/start_banks/*.json"]
 
 [[tool.uv.index]]
 url = "https://download.pytorch.org/whl/cu128"

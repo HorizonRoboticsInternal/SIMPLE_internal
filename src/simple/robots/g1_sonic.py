@@ -309,9 +309,10 @@ class G1Sonic(CuRoboMixin,Humanoid,Robot,HeadCamMountable,HasDexterousHand):
     def prepare_obs(self) -> Dict[str, Any]:
         obs = {}
         if self.use_floating_root_link: # move to this class
-            obs["floating_base_pose"] = self.mjData.qpos[:7]
-            obs["floating_base_vel"] = self.mjData.qvel[:6]
-            obs["floating_base_acc"] = self.mjData.qacc[:6]
+            obs["floating_base_pose"] = self.mjData.qpos[:7].copy()     # copies (2026-11-15): these were live views of the simulator's state, so anything
+            obs["floating_base_vel"] = self.mjData.qvel[:6].copy()      # that read them after the next step got that step's result -- the teleop recorder
+                                                                        # wrote observation.base_pose / base_vel one 20 ms step ahead of the joints
+            obs["floating_base_acc"] = self.mjData.qacc[:6].copy()
         else:
             obs["floating_base_pose"] = np.zeros(7)
             obs["floating_base_vel"] = np.zeros(6)

@@ -1,4 +1,16 @@
-# Kitchen demo branch (`alan_kitchen_demo`)
+# Kitchen demo on `alan_kitchen_demo`
+
+## HoloMotion V2
+
+Start with the [V2 setup, recording and replay guide](docs/hmv2_teleop.md).
+Use `scripts/teleop_hmv2.sh` with `--scene kitchen --robot revo2 --slice A1-A5`.
+The V2 controller uses the external `model_10000` checkpoint and matching URDF.
+The simulator records 50 Hz reference windows, policy state and exact replay logs.
+Run `python -m simple.cli.replay_hmv2` for V2 recordings.
+
+## Earlier v1.4 workflow
+
+The following snapshot describes the original kitchen branch and its legacy commands.
 
 A snapshot of Alan's local SIMPLE working branch on 2026-11-11 (`alan/Simple` at `54718ab` plus the uncommitted work on
 top of it), together with the kitchen scene kit and the assets it needs. It is here so the kitchen demo can be developed

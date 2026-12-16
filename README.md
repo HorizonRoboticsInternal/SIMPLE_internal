@@ -1,6 +1,8 @@
 <h1 align="center">SIMPLE: Simulation-Based Policy Learning and Evaluation for Humanoid Loco-manipulation
 </h1>
 
+**Kitchen demo** · [HoloMotion V2 setup and recording](docs/hmv2_teleop.md) · [Scene assets and legacy workflow](KITCHEN_DEMO.md)
+
 <div align="center">
 
 [![arXiv](https://img.shields.io/badge/arXiv-2606.08278-df2a2a.svg)](https://arxiv.org/abs/2606.08278)
